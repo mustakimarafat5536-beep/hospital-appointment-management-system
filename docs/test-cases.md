@@ -27,3 +27,17 @@ Stages: component testing (model functions), system testing (full flows), custom
 | T21 | Past slots | Add a slot in the past | Not shown to patients | |
 
 Fill the Result column (Pass/Fail) during testing and log failures as GitHub Issues labelled `bug`.
+
+
+## Test Summary
+
+| Total Test Cases | Passed | Failed | Not Tested |
+|---|---|---|---|
+| 21 | 0 | 0 | 21 |
+
+## Testing Notes
+
+- All test cases must be executed using the local XAMPP environment.
+- Record each result as Pass or Fail.
+- Report failed test cases as GitHub Issues with the `bug` label.
+- Retest failed cases after fixes.
