@@ -10,7 +10,7 @@ if (!$doctor) { redirect('doctors.php'); }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $slot_id = (int)($_POST['slot_id'] ?? 0);
-    if (book_slot($user['id'], $slot_id)) {
+    if (book_slot($user['id'], $slot_id, $doctor_id)) {
         audit($user, 'appointment_booked', 'with ' . $doctor['name'] . ', slot #' . $slot_id);
         flash('Appointment booked. You can see it in My appointments.', 'success');
         redirect('my_appointments.php');
