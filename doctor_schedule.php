@@ -13,9 +13,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $time = $_POST['slot_time'] ?? '';
         $validDate = DateTime::createFromFormat('Y-m-d', $date);
         $validTime = DateTime::createFromFormat('H:i', $time);
-        if (!$validDate || !$validTime || $validDate->format('Y-m-d') !== $date) {
-            flash('Enter a valid date and time.', 'error');
-        } elseif (add_slot((int)$doctor['id'], $date, $time)) {
+        if (!$validDate || !$validTime || $validDate->format('Y-m-d') !== $date || $validTime->format('H:i') !== $time) {
+    flash('Enter a valid date and time.', 'error');
+} elseif (strtotime($date . ' ' . $time) <= time()) {
+    flash('You cannot add a slot in the past.', 'error');
+} elseif (add_slot((int)$doctor['id'], $date, $time)) {
             flash('Slot added.', 'success');
             audit($user, 'slot_added', $date . ' ' . $time);
         } else {
