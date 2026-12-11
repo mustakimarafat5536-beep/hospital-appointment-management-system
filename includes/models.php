@@ -124,21 +124,38 @@ function delete_slot(int $doctor_id, int $slot_id): void {
 
 /* ---------- Appointments ---------- */
 // Books a slot inside a transaction. The row lock (FOR UPDATE) prevents double booking.
-function book_slot(int $patient_id, int $slot_id): bool {
+function book_slot(int $patient_id, int $slot_id, int $doctor_id): bool {
     $pdo = db();
     $pdo->beginTransaction();
+
     try {
-        $st = $pdo->prepare('SELECT id FROM slots WHERE id = ? AND is_booked = 0 FOR UPDATE');
-        $st->execute([$slot_id]);
+        $st = $pdo->prepare(
+            'SELECT id FROM slots
+             WHERE id = ?
+             AND doctor_id = ?
+             AND is_booked = 0
+             AND TIMESTAMP(slot_date, slot_time) > NOW()
+             FOR UPDATE'
+        );
+
+        $st->execute([$slot_id, $doctor_id]);
+
         if (!$st->fetch()) {
             $pdo->rollBack();
-            return false; // already taken
+            return false;
         }
-        $pdo->prepare('UPDATE slots SET is_booked = 1 WHERE id = ?')->execute([$slot_id]);
-        $pdo->prepare('INSERT INTO appointments (patient_id, slot_id) VALUES (?, ?)')
-            ->execute([$patient_id, $slot_id]);
+
+        $pdo->prepare(
+            'UPDATE slots SET is_booked = 1 WHERE id = ?'
+        )->execute([$slot_id]);
+
+        $pdo->prepare(
+            'INSERT INTO appointments (patient_id, slot_id) VALUES (?, ?)'
+        )->execute([$patient_id, $slot_id]);
+
         $pdo->commit();
         return true;
+
     } catch (Throwable $ex) {
         $pdo->rollBack();
         throw $ex;
