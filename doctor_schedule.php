@@ -146,7 +146,10 @@ include 'includes/header.php';
               <?= csrf_field() ?>
               <input type="hidden" name="action" value="delete">
               <input type="hidden" name="slot_id" value="<?= (int)$s['id'] ?>">
-              <button class="small danger" type="submit">Remove</button>
+              <button class="small danger" type="submit"
+        onclick="return confirm('Are you sure you want to remove this slot?');">
+    Remove
+</button>
             </form>
           <?php endif; ?>
         </td>
